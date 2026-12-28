@@ -39,6 +39,7 @@ import com.andresp.aiultra.data.AppSettings
 import com.andresp.aiultra.data.KnownGames
 import com.andresp.aiultra.data.SystemRepository
 import com.andresp.aiultra.domain.Format
+import com.andresp.aiultra.domain.GameValues
 import com.andresp.aiultra.ui.components.glass
 import com.andresp.aiultra.ui.components.neon
 import com.andresp.aiultra.ui.theme.Cuts
@@ -83,6 +84,9 @@ private fun Expanded(container: AppContainer, onOpenApp: () -> Unit, onMinimize:
     val profilesFlow = remember { container.db.touch().profiles() }
     val profiles by profilesFlow.collectAsState(emptyList())
     val active = profiles.firstOrNull { it.id == settings.activeProfileId } ?: profiles.firstOrNull()
+    val sensFlow = remember { container.db.touch().gameSens() }
+    val sens by sensFlow.collectAsState(emptyList())
+    var showValues by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
 
     Column(
@@ -99,7 +103,7 @@ private fun Expanded(container: AppContainer, onOpenApp: () -> Unit, onMinimize:
             PanelIcon(Glyph.Close, "Cerrar panel", onClose)
         }
         val m = metrics
-        if (m != null) {
+        if (m != null && !showValues) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Reading("RAM", "${Format.percent(m.memUsed, m.memTotal)}%", Modifier.weight(1f))
                 Reading("BAT", m.batteryPercent?.let { "$it%" } ?: "—", Modifier.weight(1f))
@@ -129,6 +133,14 @@ private fun Expanded(container: AppContainer, onOpenApp: () -> Unit, onMinimize:
                 Text("X${active.x} Y${active.y}", style = MaterialTheme.typography.bodySmall.copy(fontFamily = Mono), color = f.accent)
             }
         }
+        if (active != null && showValues) {
+            val v = sens.firstOrNull { it.profileId == active.id }?.values ?: GameValues.startingFrom(active.x, active.y)
+            Value("General", v.general)
+            Value("Punto rojo", v.redDot)
+            Value("Mira 2x", v.scope2)
+            Value("Mira 4x", v.scope4)
+            Value("Mira AWM", v.sniper)
+        }
         message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Palette.Warn) }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PanelAction(Glyph.Play, "Jugar", Modifier.weight(1f)) {
@@ -137,6 +149,15 @@ private fun Expanded(container: AppContainer, onOpenApp: () -> Unit, onMinimize:
             }
             PanelAction(Glyph.Bolt, "Ultra", Modifier.weight(1f), onOpenApp)
         }
+        PanelAction(Glyph.Touch, if (showValues) "Ver rendimiento" else "Sensi", Modifier.fillMaxWidth()) { showValues = !showValues }
+    }
+}
+
+@Composable
+private fun Value(label: String, value: Int) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = Palette.White)
+        Text("$value", style = MaterialTheme.typography.titleMedium.copy(fontFamily = Mono), color = Palette.White)
     }
 }
 

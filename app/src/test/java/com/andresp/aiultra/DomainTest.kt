@@ -2,7 +2,10 @@ package com.andresp.aiultra
 
 import com.andresp.aiultra.domain.AimAttempt
 import com.andresp.aiultra.domain.CodeTools
+import com.andresp.aiultra.domain.DragHit
+import com.andresp.aiultra.domain.DragTraining
 import com.andresp.aiultra.domain.Format
+import com.andresp.aiultra.domain.GameValues
 import com.andresp.aiultra.domain.HackLabContent
 import com.andresp.aiultra.domain.LocalGuide
 import com.andresp.aiultra.domain.TokenKind
@@ -56,6 +59,21 @@ class DomainTest {
     @Test fun sampleRate() {
         assertEquals(125f, TouchMath.sampleRate((0..100).map { it * 8L })!!, 0.5f)
         assertNull(TouchMath.sampleRate(listOf(1, 2, 3)))
+    }
+
+    @Test fun gameValuesStayInScale() {
+        assertEquals(GameValues(100, 95, 90, 85, 60), GameValues.startingFrom(500, 500))
+        assertEquals(200, GameValues.startingFrom(1000, 1000).general)
+        assertEquals(0, GameValues.startingFrom(0, 0).sniper)
+    }
+
+    @Test fun dragScoring() {
+        assertEquals(DragHit.HEAD, DragTraining.judge(5f, -5f))
+        assertEquals(DragHit.BODY, DragTraining.judge(0f, 50f))
+        assertEquals(DragHit.MISS, DragTraining.judge(0f, -30f))
+        assertEquals(DragHit.MISS, DragTraining.judge(40f, 30f))
+        assertEquals(100, DragTraining.points(DragHit.HEAD, 100))
+        assertEquals(60, DragTraining.points(DragHit.HEAD, 5000))
     }
 
     @Test fun bytes() {

@@ -145,7 +145,7 @@ private fun TopBar(aiConfigured: Boolean, panelOn: Boolean, onSettings: () -> Un
 @Composable
 private fun Status(text: String, on: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.size(7.dp).background(if (on) Palette.Good else Palette.Metal, Cuts.Chip))
+        Box(Modifier.size(7.dp).background(if (on) Palette.Good else Palette.Metal))
         Text(text, style = MaterialTheme.typography.bodySmall, color = Palette.MetalLight, maxLines = 1)
     }
 }

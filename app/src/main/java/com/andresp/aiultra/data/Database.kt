@@ -12,6 +12,9 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Update
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+import com.andresp.aiultra.domain.GameValues
 import kotlinx.coroutines.flow.Flow
 
 @Entity(tableName = "touch_profiles")
@@ -22,6 +25,28 @@ data class TouchProfile(
     val y: Int,
     val hint: String = "",
     val builtIn: Boolean = false,
+)
+
+/** Valores del juego guardados para un perfil. Si no hay fila, se calculan desde X/Y. */
+@Entity(tableName = "game_sens")
+data class GameSens(
+    @PrimaryKey val profileId: Long,
+    val general: Int,
+    val redDot: Int,
+    val scope2: Int,
+    val scope4: Int,
+    val sniper: Int,
+) {
+    val values: GameValues get() = GameValues(general, redDot, scope2, scope4, sniper)
+}
+
+@Entity(tableName = "drag_scores")
+data class DragScore(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val profileId: Long,
+    val points: Int,
+    val heads: Int,
+    val createdAt: Long,
 )
 
 @Entity(tableName = "aim_results")
@@ -90,6 +115,21 @@ interface TouchDao {
 
     @Query("DELETE FROM aim_results WHERE profileId = :profileId")
     suspend fun clearResults(profileId: Long)
+
+    @Query("SELECT * FROM game_sens")
+    fun gameSens(): Flow<List<GameSens>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveSens(item: GameSens)
+
+    @Query("DELETE FROM game_sens WHERE profileId = :profileId")
+    suspend fun clearSens(profileId: Long)
+
+    @Query("SELECT * FROM drag_scores ORDER BY createdAt DESC LIMIT 500")
+    fun dragScores(): Flow<List<DragScore>>
+
+    @Insert
+    suspend fun addDragScore(item: DragScore)
 }
 
 @Dao
@@ -132,8 +172,8 @@ interface CreationDao {
 }
 
 @Database(
-    entities = [TouchProfile::class, AimResult::class, GameProfile::class, ChatMessage::class, Creation::class],
-    version = 1,
+    entities = [TouchProfile::class, AimResult::class, GameProfile::class, ChatMessage::class, Creation::class, GameSens::class, DragScore::class],
+    version = 2,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -144,6 +184,20 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         fun create(context: Context): AppDatabase =
-            Room.databaseBuilder(context, AppDatabase::class.java, "andres_ultra.db").build()
+            Room.databaseBuilder(context, AppDatabase::class.java, "andres_ultra.db").addMigrations(from1to2).build()
+
+        /** Añade tablas sin tocar los datos de quien ya tenía la versión 1. */
+        private val from1to2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `game_sens` (`profileId` INTEGER NOT NULL, `general` INTEGER NOT NULL, `redDot` INTEGER NOT NULL, " +
+                        "`scope2` INTEGER NOT NULL, `scope4` INTEGER NOT NULL, `sniper` INTEGER NOT NULL, PRIMARY KEY(`profileId`))",
+                )
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `drag_scores` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `profileId` INTEGER NOT NULL, " +
+                        "`points` INTEGER NOT NULL, `heads` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL)",
+                )
+            }
+        }
     }
 }

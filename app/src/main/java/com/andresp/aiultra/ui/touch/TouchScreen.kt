@@ -26,9 +26,13 @@ import androidx.lifecycle.viewModelScope
 import com.andresp.aiultra.AppContainer
 import com.andresp.aiultra.data.AimResult
 import com.andresp.aiultra.data.AppSettings
+import com.andresp.aiultra.data.DragScore
+import com.andresp.aiultra.data.GameSens
 import com.andresp.aiultra.data.TouchProfile
 import com.andresp.aiultra.domain.AimAttempt
+import com.andresp.aiultra.domain.DragTraining
 import com.andresp.aiultra.domain.Format
+import com.andresp.aiultra.domain.GameValues
 import com.andresp.aiultra.domain.TouchMath
 import com.andresp.aiultra.ui.components.ButtonFlow
 import com.andresp.aiultra.ui.components.Choices
@@ -54,6 +58,8 @@ import kotlinx.coroutines.launch
 class TouchViewModel(private val c: AppContainer) : ViewModel() {
     val profiles = c.db.touch().profiles().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val results = c.db.touch().results().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val sens = c.db.touch().gameSens().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val scores = c.db.touch().dragScores().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val settings = c.settings.settings.stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
 
     fun select(id: Long) = viewModelScope.launch { c.settings.setActiveProfile(id) }
@@ -70,7 +76,25 @@ class TouchViewModel(private val c: AppContainer) : ViewModel() {
     fun delete(profile: TouchProfile) = viewModelScope.launch {
         c.settings.setActiveProfile(1)
         c.db.touch().clearResults(profile.id)
+        c.db.touch().clearSens(profile.id)
         c.db.touch().delete(profile)
+    }
+
+    fun saveValues(id: Long, v: GameValues) = viewModelScope.launch {
+        c.db.touch().saveSens(GameSens(id, v.general, v.redDot, v.scope2, v.scope4, v.sniper))
+    }
+
+    fun recalculate(id: Long) = viewModelScope.launch { c.db.touch().clearSens(id) }
+
+    fun addWeapons() = viewModelScope.launch {
+        val existing = profiles.value.map { it.name }.toSet()
+        DragTraining.weapons.filter { it.name !in existing }.forEach {
+            c.db.touch().insert(TouchProfile(name = it.name, x = it.x, y = it.y, hint = it.hint))
+        }
+    }
+
+    fun recordDrag(id: Long, points: Int, heads: Int) = viewModelScope.launch {
+        c.db.touch().addDragScore(DragScore(profileId = id, points = points, heads = heads, createdAt = System.currentTimeMillis()))
     }
 
     fun record(profile: TouchProfile, x: Int, y: Int, attempts: List<AimAttempt>) = viewModelScope.launch {
@@ -84,7 +108,7 @@ class TouchViewModel(private val c: AppContainer) : ViewModel() {
     }
 }
 
-private enum class Tab(val label: String) { TUNE("Ajustar"), COMPARE("Comparar"), SCREEN("Pantalla táctil") }
+private enum class Tab(val label: String) { TUNE("Ajustar"), TRAIN("Entrenar"), COMPARE("Comparar"), SCREEN("Pantalla táctil") }
 
 @Composable
 fun TouchScreen(onBack: () -> Unit, askAi: (String) -> Unit) {
@@ -92,6 +116,8 @@ fun TouchScreen(onBack: () -> Unit, askAi: (String) -> Unit) {
     val profiles by vm.profiles.collectAsStateWithLifecycle()
     val results by vm.results.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
+    val sens by vm.sens.collectAsStateWithLifecycle()
+    val scores by vm.scores.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(Tab.TUNE) }
     val active = profiles.firstOrNull { it.id == settings.activeProfileId } ?: profiles.firstOrNull()
 
@@ -99,7 +125,11 @@ fun TouchScreen(onBack: () -> Unit, askAi: (String) -> Unit) {
         Choices(Tab.entries, tab, { it.label }) { tab = it }
         when {
             active == null -> Note("Cargando perfiles…")
-            tab == Tab.TUNE -> Tune(vm, profiles, active, askAi)
+            tab == Tab.TUNE -> Tune(vm, profiles, active, sens.firstOrNull { it.profileId == active.id }, askAi)
+            tab == Tab.TRAIN -> {
+                Choices(profiles, active, { it.name }) { vm.select(it.id) }
+                DragTrainer(active, scores) { points, heads -> vm.recordDrag(active.id, points, heads) }
+            }
             tab == Tab.COMPARE -> Compare(profiles, results)
             else -> TouchDiagnostics()
         }
@@ -107,18 +137,20 @@ fun TouchScreen(onBack: () -> Unit, askAi: (String) -> Unit) {
 }
 
 @Composable
-private fun Tune(vm: TouchViewModel, profiles: List<TouchProfile>, active: TouchProfile, askAi: (String) -> Unit) {
+private fun Tune(vm: TouchViewModel, profiles: List<TouchProfile>, active: TouchProfile, sens: GameSens?, askAi: (String) -> Unit) {
     var x by remember(active.id, active.x) { mutableIntStateOf(active.x) }
     var y by remember(active.id, active.y) { mutableIntStateOf(active.y) }
     // Cambiar un valor invalida la tanda: no se mezclan intentos de ajustes distintos.
     val attempts = remember(active.id, x, y) { mutableStateListOf<AimAttempt>() }
     var newName by rememberSaveable { mutableStateOf("") }
-    var gameMax by rememberSaveable { mutableIntStateOf(200) }
     var confirmDelete by remember { mutableStateOf(false) }
     val default = TouchMath.defaults.firstOrNull { it.id == active.id }
     val dirty = x != active.x || y != active.y
 
     Choices(profiles, active, { it.name }) { vm.select(it.id) }
+    if (DragTraining.weapons.any { w -> profiles.none { it.name == w.name } }) {
+        NeonButton("Añadir perfiles por arma", { vm.addWeapons() }, icon = Glyph.Plus, primary = false)
+    }
 
     HudPanel(title = active.name, highlighted = true) {
         if (active.hint.isNotEmpty()) Note(active.hint)
@@ -173,12 +205,16 @@ private fun Tune(vm: TouchViewModel, profiles: List<TouchProfile>, active: Touch
         }
     }
 
-    HudPanel(title = "Llevarlo al juego") {
-        Note("Punto de partida proporcional para escribir a mano en los ajustes del juego. Elige el máximo que muestre su barra.")
-        Choices(listOf(100, 200, 300), gameMax, { "Máximo $it" }) { gameMax = it }
-        DataRow("Horizontal", "${TouchMath.toGameScale(x, gameMax)}")
-        DataRow("Vertical", "${TouchMath.toGameScale(y, gameMax)}")
-        Note("Si el juego tiene un solo valor general, empieza por el horizontal.")
+    HudPanel(title = "Valores para Free Fire") {
+        val v = sens?.values ?: GameValues.startingFrom(active.x, active.y)
+        Note("Cópialos a mano en Free Fire: Ajustes > Sensibilidad. El panel flotante te los muestra encima del juego con el botón Sensi.")
+        ValueRow("General", v.general) { vm.saveValues(active.id, v.copy(general = it)) }
+        ValueRow("Punto rojo", v.redDot) { vm.saveValues(active.id, v.copy(redDot = it)) }
+        ValueRow("Mira 2x", v.scope2) { vm.saveValues(active.id, v.copy(scope2 = it)) }
+        ValueRow("Mira 4x", v.scope4) { vm.saveValues(active.id, v.copy(scope4 = it)) }
+        ValueRow("Mira AWM", v.sniper) { vm.saveValues(active.id, v.copy(sniper = it)) }
+        if (sens != null) NeonButton("Calcular de nuevo desde X/Y", { vm.recalculate(active.id) }, icon = Glyph.Reset, primary = false)
+        Note("Son un punto de partida, no valores oficiales. Cambia uno a la vez, de 5 en 5, y prueba en el entrenamiento del juego.")
     }
 
     HudPanel(title = "Guardar como perfil nuevo") {
@@ -191,6 +227,16 @@ private fun Tune(vm: TouchViewModel, profiles: List<TouchProfile>, active: Touch
 
     if (confirmDelete) {
         ConfirmDialog("¿Eliminar ${active.name}?", "También se borran sus resultados.", "Eliminar", { vm.delete(active) }) { confirmDelete = false }
+    }
+}
+
+@Composable
+private fun ValueRow(label: String, value: Int, onChange: (Int) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = Palette.White)
+        NeonButton("-5", { onChange((value - 5).coerceIn(0, GameValues.MAX)) }, primary = false)
+        Text("$value".padStart(3), style = MaterialTheme.typography.titleLarge.copy(fontFamily = Mono), color = fx.accent)
+        NeonButton("+5", { onChange((value + 5).coerceIn(0, GameValues.MAX)) }, primary = false)
     }
 }
 
