@@ -42,36 +42,59 @@ def find(label,n=8):
         scroll()
     return False
 
+
 def edge(up=True): sh('shell','input','swipe','14','1800' if up else '700','14','1000' if up else '1900','500'); time.sleep(1.5)
-sh('install','-r','app3.apk'); sh('shell','am','start','-W','-n','com.andresp.aiultra/.MainActivity'); time.sleep(10)
-out('touch',tap('TOUCH FLOW X/Y')); time.sleep(4)
-for _ in range(10):
-    ns=nodes()
-    if any('text="Mira AWM"' in n for n in ns) and any('text="+5"' in n for n in ns): break
-    edge()
-out('+5',tap('+5')); time.sleep(2); shot('01_valores')
-for _ in range(8): edge(False)
-out('entrenar',tap('Entrenar')); time.sleep(2); edge(); shot('02_entrenar')
-b=None
-for n in nodes():
-    if 'text="Tiro"' in n: b=int(re.search(r'bounds="\[\d+,(\d+)\]',n).group(1))
-out('tiro y',b)
-if b:
-    for k in range(10):
-        y=b-250; sh('shell','input','swipe','540',str(y),'540',str(y-(150+k*12)),'350'); time.sleep(.8)
-        if k==5: shot('03_mitad')
-time.sleep(2); shot('04_ronda')
-for _ in range(5): edge(False)
-out('volver',tap('Volver')); time.sleep(3)
-out('panel',tap('Panel flotante')); time.sleep(5)
-sh('shell','input','keyevent','HOME'); time.sleep(3)
-sh('shell','input','tap','770','1478'); time.sleep(2); shot('05_sensi')
-sh('shell','input','swipe','620','935','200','1300','700'); time.sleep(2); shot('06_movido')
-sh('shell','input','swipe','250','1300','900','935','700'); time.sleep(2); sh('shell','input','tap','866','935'); time.sleep(2); shot('07_min')
+def texts(): return [t for n in nodes() for t in re.findall(r'(?:text|content-desc)="([^"]+)"',n)]
+def dens(): return sh('shell','wm','density').stdout.decode().split('\n')
+def tapany(*l):
+    for x in l:
+        if tap(x): return x
+    return False
+def until(label,n=8):
+    for _ in range(n):
+        if tap(label): return True
+        edge()
+    return False
+APP='com.andresp.aiultra/.MainActivity'
+sh('install','-r','app3.apk'); sh('shell','am','start','-W','-n',APP); time.sleep(8)
+out('v3 touch',tap('TOUCH FLOW X/Y')); time.sleep(2); out('v3 armas',tap('Añadir perfiles por arma')); time.sleep(2)
+out('update',sh('install','-r','app4.apk').stdout)
+sh('shell','settings','put','global','development_settings_enabled','1')
+sh('shell','am','start','-W','-n',APP); time.sleep(8)
+out('touch',tap('TOUCH FLOW X/Y')); time.sleep(3); out('dpi',tap('DPI')); time.sleep(2); shot('01_dpi')
+out('vincular',until('Vincular')); time.sleep(5); shot('02_dev')
+r=False
+for _ in range(14):
+    if tap('Wireless debugging'): r=True; break
+    sh('shell','input','swipe','540','1800','540','900','500'); time.sleep(1)
+out('wd',r); time.sleep(3); shot('03_wd')
+out(texts()[:25])
+out('toggle',tapany('Use wireless debugging')); time.sleep(3)
+out('allow',tapany('ALLOW','Allow')); time.sleep(4); shot('04_on')
+out('pair',tap('Pair device with pairing code')); time.sleep(5); shot('05_code')
+T=texts(); out(T)
+code=next((t for t in T if re.fullmatch(r'\d{6}',t)),None); addr=next((t for t in T if re.fullmatch(r'[\d.]+:\d+',t)),None)
+out('code',code,addr,'services',sh('shell','dumpsys activity services com.andresp.aiultra | grep -i Record').stdout)
+time.sleep(5)
+sh('shell','cmd','statusbar','expand-notifications'); time.sleep(3); shot('06_notif'); out(texts())
+b=tapany('Escribir código','ESCRIBIR CÓDIGO'); out('escribir',b); time.sleep(2)
+if b and code:
+    sh('shell','input','text',code); time.sleep(1); shot('07_typed')
+    out('send',tapany('Send','Enviar')); time.sleep(10); shot('08_result'); out(texts())
+sh('shell','cmd','statusbar','collapse'); time.sleep(1)
+sh('shell','am','start','-n',APP); time.sleep(4); shot('09_app'); out(texts())
+if 'Aplicar' not in texts() and False: pass
+out('dens0',dens())
+out('+20',until('+20',4)); time.sleep(1); out('aplicar',until('Aplicar',4)); time.sleep(5); shot('10_aplicado'); out('dens1',dens())
+time.sleep(20); shot('11_revertido'); out('dens2',dens())
+out('+20',until('+20',4)); time.sleep(1); out('aplicar',until('Aplicar',4)); time.sleep(4)
+for _ in range(3): edge(False)
+out('conservar',tap('Conservar')); time.sleep(18); shot('12_conservado'); out('dens3',dens())
+out('orig',until('Volver a mi valor original',5)); time.sleep(6); shot('13_original'); out('dens4',dens())
 
 P
 pip install -q pillow --break-system-packages
 python3 /tmp/t.py
 adb logcat -d -b crash > out/crash.txt
-adb logcat -d | grep -E "AndroidRuntime|ANR in" > out/runtime.txt
+adb logcat -d | grep -E "FATAL|ANR in|andresp|Adb|adbd|System.err" > out/runtime.txt
 exit 0
