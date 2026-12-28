@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -127,6 +128,7 @@ fun AimZone(x: Int, y: Int, onAttempt: (AimAttempt) -> Unit) {
 }
 
 /** Frecuencia de muestreo, recorrido y multitoque medidos con los eventos reales de la pantalla. */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun TouchDiagnostics() {
     val f = fx
