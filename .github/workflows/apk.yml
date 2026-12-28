@@ -1,0 +1,33 @@
+name: Compilar APK
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Preparar el proyecto
+        run: |
+          if [ ! -f settings.gradle.kts ]; then
+            ZIP=$(ls *.zip | head -n 1)
+            unzip -q "$ZIP" -d /tmp/proyecto
+            DIR=$(dirname "$(find /tmp/proyecto -name settings.gradle.kts | head -n 1)")
+          else
+            DIR=$PWD
+          fi
+          echo "DIR=$DIR" >> "$GITHUB_ENV"
+      - name: Pruebas y compilacion
+        run: |
+          cd "$DIR"
+          export JAVA_HOME="${JAVA_HOME_17_X64:-$JAVA_HOME}"
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:testReleaseUnitTest :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/ANDRESP-AI-ULTRA.apk"
+      - name: Publicar el APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v${{ github.run_number }}" ANDRESP-AI-ULTRA.apk --target "$GITHUB_SHA" --title "APK ${{ github.run_number }}" --notes "APK de prueba"
