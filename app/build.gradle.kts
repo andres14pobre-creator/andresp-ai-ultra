@@ -13,8 +13,8 @@ android {
         applicationId = "com.andresp.aiultra"
         minSdk = 29
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.2.2"
+        versionCode = 6
+        versionName = "1.2.3"
     }
 
     signingConfigs {
@@ -76,7 +76,7 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
     implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.libadb)
+    implementation(project(":libadb"))
     implementation(libs.conscrypt)
     implementation(libs.bouncycastle.pkix)
     testImplementation(libs.junit)

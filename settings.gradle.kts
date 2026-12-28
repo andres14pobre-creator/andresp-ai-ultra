@@ -15,4 +15,4 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "ANDRESP-AI-ULTRA"
-include(":app")
+include(":app", ":libadb")

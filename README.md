@@ -65,4 +65,5 @@ El chat usa la API de Anthropic e IMAGE STUDIO la de OpenAI. Ambas cobran por us
       data/      Room, DataStore, sensores, apps, archivos, cliente del backend
       overlay/   servicio y panel flotante
       ui/        tema, componentes, aletas y una carpeta por módulo
+    libadb/      librería de depuración inalámbrica, corregida (ver su README)
     backend/     servidor de IA y sus pruebas (npm test)
