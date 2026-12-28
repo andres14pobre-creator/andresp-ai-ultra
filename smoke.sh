@@ -95,10 +95,15 @@ if 'Aplicar' not in texts() and False: pass
 out('dens0',dens())
 out('+20',until('+20',4)); time.sleep(1); out('aplicar',until('Aplicar',4)); time.sleep(5); shot('10_aplicado'); out('dens1',dens())
 time.sleep(20); shot('11_revertido'); out('dens2',dens())
-out('+20',until('+20',4)); time.sleep(1); out('aplicar',until('Aplicar',4)); time.sleep(4)
-for _ in range(3): edge(False)
-out('conservar',tap('Conservar')); time.sleep(18); shot('12_conservado'); out('dens3',dens())
+for r in range(6):
+    out('ciclo',r,until('+5',4)); time.sleep(.5); out('aplicar',until('Aplicar',4)); time.sleep(2.5)
+    out('conservar',tap('Conservar')); time.sleep(1.5); out(dens())
+time.sleep(17); shot('12_conservado'); out('dens3',dens())
+out('guardar',[tap(t) for t in texts() if t.startswith('Guardar ')]); edge(); time.sleep(1); shot('12b_perfil')
+for _ in range(4): edge(False)
 out('orig',until('Volver a mi valor original',5)); time.sleep(6); shot('13_original'); out('dens4',dens())
+sh('shell','am','force-stop','com.andresp.aiultra'); sh('shell','am','start','-W','-n',APP); time.sleep(7); tap('TOUCH FLOW X/Y'); time.sleep(3); tap('DPI'); time.sleep(2)
+out('reconectar',until('Conectar',4)); time.sleep(8); shot('14_reconectado'); out('rec',[t for t in texts() if 'onectado' in t or 'dpi)' in t])
 
 P
 pip install -q pillow --break-system-packages
