@@ -5,6 +5,7 @@ import android.content.Context
 import com.andresp.aiultra.data.AiClient
 import com.andresp.aiultra.data.AppDatabase
 import com.andresp.aiultra.data.AppsRepository
+import com.andresp.aiultra.data.DisplayTuner
 import com.andresp.aiultra.data.ImageRepository
 import com.andresp.aiultra.data.LabRepository
 import com.andresp.aiultra.data.SettingsRepository
@@ -41,5 +42,6 @@ class AppContainer(context: Context) {
     val storage = StorageRepository(context)
     val ai = AiClient(settings)
     val images = ImageRepository(context, db.creations())
+    val tuner = DisplayTuner(context, settings, scope)
     val lab = LabRepository(context)
 }

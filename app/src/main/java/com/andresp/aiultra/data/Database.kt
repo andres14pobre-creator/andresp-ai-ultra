@@ -40,6 +40,10 @@ data class GameSens(
     val values: GameValues get() = GameValues(general, redDot, scope2, scope4, sniper)
 }
 
+/** Ancho mínimo de pantalla (dp) elegido para un perfil. */
+@Entity(tableName = "profile_width")
+data class ProfileWidth(@PrimaryKey val profileId: Long, val width: Int)
+
 @Entity(tableName = "drag_scores")
 data class DragScore(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -125,6 +129,15 @@ interface TouchDao {
     @Query("DELETE FROM game_sens WHERE profileId = :profileId")
     suspend fun clearSens(profileId: Long)
 
+    @Query("SELECT * FROM profile_width")
+    fun widths(): Flow<List<ProfileWidth>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveWidth(item: ProfileWidth)
+
+    @Query("DELETE FROM profile_width WHERE profileId = :profileId")
+    suspend fun clearWidth(profileId: Long)
+
     @Query("SELECT * FROM drag_scores ORDER BY createdAt DESC LIMIT 500")
     fun dragScores(): Flow<List<DragScore>>
 
@@ -172,8 +185,8 @@ interface CreationDao {
 }
 
 @Database(
-    entities = [TouchProfile::class, AimResult::class, GameProfile::class, ChatMessage::class, Creation::class, GameSens::class, DragScore::class],
-    version = 2,
+    entities = [TouchProfile::class, AimResult::class, GameProfile::class, ChatMessage::class, Creation::class, GameSens::class, DragScore::class, ProfileWidth::class],
+    version = 3,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -184,7 +197,13 @@ abstract class AppDatabase : RoomDatabase() {
 
     companion object {
         fun create(context: Context): AppDatabase =
-            Room.databaseBuilder(context, AppDatabase::class.java, "andres_ultra.db").addMigrations(from1to2).build()
+            Room.databaseBuilder(context, AppDatabase::class.java, "andres_ultra.db").addMigrations(from1to2, from2to3).build()
+
+        private val from2to3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `profile_width` (`profileId` INTEGER NOT NULL, `width` INTEGER NOT NULL, PRIMARY KEY(`profileId`))")
+            }
+        }
 
         /** Añade tablas sin tocar los datos de quien ya tenía la versión 1. */
         private val from1to2 = object : Migration(1, 2) {

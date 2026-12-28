@@ -2,6 +2,7 @@ package com.andresp.aiultra
 
 import com.andresp.aiultra.domain.AimAttempt
 import com.andresp.aiultra.domain.CodeTools
+import com.andresp.aiultra.domain.Density
 import com.andresp.aiultra.domain.DragHit
 import com.andresp.aiultra.domain.DragTraining
 import com.andresp.aiultra.domain.Format
@@ -74,6 +75,16 @@ class DomainTest {
         assertEquals(DragHit.MISS, DragTraining.judge(40f, 30f))
         assertEquals(100, DragTraining.points(DragHit.HEAD, 100))
         assertEquals(60, DragTraining.points(DragHit.HEAD, 5000))
+    }
+
+    @Test fun density() {
+        val r = Density.parse("Physical density: 440\nOverride density: 400\n")!!
+        assertEquals(400, r.current)
+        assertEquals(440, Density.parse("Physical density: 440")!!.current)
+        assertNull(Density.parse("error"))
+        assertEquals(393, Density.toWidth(440, 1080))
+        assertEquals(393, Density.toWidth(Density.toDpi(393, 1080), 1080))
+        assertEquals(Density.toDpi(580, 1080), Density.toDpi(5000, 1080))
     }
 
     @Test fun bytes() {

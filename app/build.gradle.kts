@@ -13,8 +13,8 @@ android {
         applicationId = "com.andresp.aiultra"
         minSdk = 29
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.2.0"
     }
 
     signingConfigs {
@@ -49,6 +49,9 @@ android {
         compose = true
         buildConfig = true
     }
+    packaging {
+        resources.excludes += setOf("META-INF/versions/9/OSGI-INF/MANIFEST.MF", "META-INF/DEPENDENCIES", "META-INF/LICENSE*", "META-INF/NOTICE*")
+    }
     lint {
         checkReleaseBuilds = false
         abortOnError = false
@@ -73,5 +76,8 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.libadb)
+    implementation(libs.conscrypt)
+    implementation(libs.bouncycastle.pkix)
     testImplementation(libs.junit)
 }

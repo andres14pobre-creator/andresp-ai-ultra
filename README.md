@@ -44,6 +44,7 @@ El chat usa la API de Anthropic e IMAGE STUDIO la de OpenAI. Ambas cobran por us
 | Mostrar sobre otras apps | Panel flotante | GAMING CONTROL > Dar permiso |
 | Notificaciones | Aviso para cerrar el panel | Se pide al abrirlo (Android 13+) |
 | Acceso a datos de uso | Tamaño de cada app | SYSTEM CLEANER > Activar acceso |
+| Depuración inalámbrica | Cambiar el DPI de pantalla (opcional, Android 11+) | TOUCH FLOW > DPI, con el código de Android |
 | WRITE_SECURE_SETTINGS | Escala de animaciones (opcional) | Solo por ADB; el comando está en ANDROID PRO |
 
 ## Lo que Android no permite, y la alternativa
@@ -54,7 +55,7 @@ El chat usa la API de Anthropic e IMAGE STUDIO la de OpenAI. Ambas cobran por us
 | FPS del juego | Una app normal no puede leerlos | FPS de esta interfaz y comando ADB `gfxinfo` |
 | Porcentaje total de CPU | Bloqueado desde Android 8 | Frecuencia por núcleo, si el fabricante la expone |
 | Limpiar la caché de otras apps | Reservado al sistema | Muestra cuánto ocupa y abre sus ajustes |
-| Ejecutar ADB desde la app | Requiere una conexión autorizada | Guía, estado real y comandos para copiar |
+| Ejecutar ADB desde la app | Requiere una conexión autorizada | Tras vincularla, solo lee y cambia `wm density`. El resto son comandos para copiar |
 | Mostrar el panel en cualquier pantalla | Algunas apps y pantallas de ajustes ocultan paneles | El panel reaparece al salir |
 
 ## Estructura

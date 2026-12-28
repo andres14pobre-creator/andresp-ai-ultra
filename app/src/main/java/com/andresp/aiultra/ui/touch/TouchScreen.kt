@@ -28,6 +28,7 @@ import com.andresp.aiultra.data.AimResult
 import com.andresp.aiultra.data.AppSettings
 import com.andresp.aiultra.data.DragScore
 import com.andresp.aiultra.data.GameSens
+import com.andresp.aiultra.data.ProfileWidth
 import com.andresp.aiultra.data.TouchProfile
 import com.andresp.aiultra.domain.AimAttempt
 import com.andresp.aiultra.domain.DragTraining
@@ -59,6 +60,7 @@ class TouchViewModel(private val c: AppContainer) : ViewModel() {
     val profiles = c.db.touch().profiles().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val results = c.db.touch().results().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val sens = c.db.touch().gameSens().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val widths = c.db.touch().widths().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val scores = c.db.touch().dragScores().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val settings = c.settings.settings.stateIn(viewModelScope, SharingStarted.Eagerly, AppSettings())
 
@@ -77,6 +79,7 @@ class TouchViewModel(private val c: AppContainer) : ViewModel() {
         c.settings.setActiveProfile(1)
         c.db.touch().clearResults(profile.id)
         c.db.touch().clearSens(profile.id)
+        c.db.touch().clearWidth(profile.id)
         c.db.touch().delete(profile)
     }
 
@@ -85,6 +88,8 @@ class TouchViewModel(private val c: AppContainer) : ViewModel() {
     }
 
     fun recalculate(id: Long) = viewModelScope.launch { c.db.touch().clearSens(id) }
+
+    fun saveWidth(id: Long, width: Int) = viewModelScope.launch { c.db.touch().saveWidth(ProfileWidth(id, width)) }
 
     fun addWeapons() = viewModelScope.launch {
         val existing = profiles.value.map { it.name }.toSet()
@@ -108,7 +113,7 @@ class TouchViewModel(private val c: AppContainer) : ViewModel() {
     }
 }
 
-private enum class Tab(val label: String) { TUNE("Ajustar"), TRAIN("Entrenar"), COMPARE("Comparar"), SCREEN("Pantalla táctil") }
+private enum class Tab(val label: String) { TUNE("Ajustar"), TRAIN("Entrenar"), DPI("DPI"), COMPARE("Comparar"), SCREEN("Pantalla táctil") }
 
 @Composable
 fun TouchScreen(onBack: () -> Unit, askAi: (String) -> Unit) {
@@ -117,6 +122,7 @@ fun TouchScreen(onBack: () -> Unit, askAi: (String) -> Unit) {
     val results by vm.results.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
     val sens by vm.sens.collectAsStateWithLifecycle()
+    val widths by vm.widths.collectAsStateWithLifecycle()
     val scores by vm.scores.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(Tab.TUNE) }
     val active = profiles.firstOrNull { it.id == settings.activeProfileId } ?: profiles.firstOrNull()
@@ -129,6 +135,10 @@ fun TouchScreen(onBack: () -> Unit, askAi: (String) -> Unit) {
             tab == Tab.TRAIN -> {
                 Choices(profiles, active, { it.name }) { vm.select(it.id) }
                 DragTrainer(active, scores) { points, heads -> vm.recordDrag(active.id, points, heads) }
+            }
+            tab == Tab.DPI -> {
+                Choices(profiles, active, { it.name }) { vm.select(it.id) }
+                DpiPanel(active, widths.firstOrNull { it.profileId == active.id }?.width) { vm.saveWidth(active.id, it) }
             }
             tab == Tab.COMPARE -> Compare(profiles, results)
             else -> TouchDiagnostics()
