@@ -62,7 +62,10 @@ out('update',sh('install','-r','app4.apk').stdout)
 sh('shell','settings','put','global','development_settings_enabled','1')
 sh('shell','am','start','-W','-n',APP); time.sleep(8)
 out('touch',tap('TOUCH FLOW X/Y')); time.sleep(3); out('dpi',tap('DPI')); time.sleep(2); shot('01_dpi')
-out('vincular',until('Vincular')); time.sleep(5); shot('02_dev')
+def fg(): return sh('shell','dumpsys activity activities | grep -m1 -i topResumed').stdout.decode().strip()
+out('vincular',until('Vincular')); time.sleep(3); out('fg3',fg()); time.sleep(6); out('fg9',fg()); shot('02_dev')
+if 'settings' not in fg():
+    out('directo',sh('shell','am','start','-W','-a','android.settings.APPLICATION_DEVELOPMENT_SETTINGS').stdout); time.sleep(6); out(fg()); shot('02b')
 r=False
 for _ in range(14):
     if tap('Wireless debugging'): r=True; break
@@ -96,5 +99,5 @@ P
 pip install -q pillow --break-system-packages
 python3 /tmp/t.py
 adb logcat -d -b crash > out/crash.txt
-adb logcat -d | grep -E "FATAL|ANR in|andresp|Adb|adbd|System.err" > out/runtime.txt
+adb logcat -d | grep -E "START u0|DevSettings|Development|FATAL|ANR in|andresp|Adb|adbd|System.err" > out/runtime.txt
 exit 0
