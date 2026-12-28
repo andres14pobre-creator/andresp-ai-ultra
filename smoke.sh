@@ -41,33 +41,33 @@ def find(label,n=8):
         if tap(label): return True
         scroll()
     return False
-# datos en v1: perfil propio
-out('v1 touch',tap('TOUCH FLOW X/Y')); time.sleep(3)
-out('v1 HS',tap('HS')); time.sleep(1); tap('+10'); time.sleep(1); out('v1 guardar',find('Guardar',3)); time.sleep(2); shot('01_v1')
-out('update',sh('install','-r','app3.apk').stdout)
-sh('shell','am','start','-W','-n','com.andresp.aiultra/.MainActivity'); time.sleep(10); shot('02_v3_home')
-out('touch',tap('TOUCH FLOW X/Y')); time.sleep(4); shot('03_tune')
-out('armas',tap('Añadir perfiles por arma')); time.sleep(2); out('fusil',tap('FUSIL')); time.sleep(2); shot('04_armas')
-for _ in range(9):
-    if any('text="Mira AWM"' in n for n in nodes()): break
-    scroll()
-out('+5',tap('+5')); time.sleep(2); shot('05_valores')
-for _ in range(12): sh('shell','input','swipe','540','700','540','2000','200')
-time.sleep(1); out('entrenar',tap('Entrenar')); time.sleep(3); shot('06_entrenar')
+
+def edge(up=True): sh('shell','input','swipe','14','1800' if up else '700','14','1000' if up else '1900','500'); time.sleep(1.5)
+sh('install','-r','app3.apk'); sh('shell','am','start','-W','-n','com.andresp.aiultra/.MainActivity'); time.sleep(10)
+out('touch',tap('TOUCH FLOW X/Y')); time.sleep(4)
+for _ in range(10):
+    ns=nodes()
+    if any('text="Mira AWM"' in n for n in ns) and any('text="+5"' in n for n in ns): break
+    edge()
+out('+5',tap('+5')); time.sleep(2); shot('01_valores')
+for _ in range(8): edge(False)
+out('entrenar',tap('Entrenar')); time.sleep(2); edge(); shot('02_entrenar')
 b=None
 for n in nodes():
     if 'text="Tiro"' in n: b=int(re.search(r'bounds="\[\d+,(\d+)\]',n).group(1))
 out('tiro y',b)
 if b:
     for k in range(10):
-        y=b-300; sh('shell','input','swipe','540',str(y),'540',str(y-(120+k*12)),'350'); time.sleep(.7)
-        if k==4: shot('07_mitad')
-time.sleep(2); shot('08_ronda')
-tap('Volver'); time.sleep(3)
+        y=b-250; sh('shell','input','swipe','540',str(y),'540',str(y-(150+k*12)),'350'); time.sleep(.8)
+        if k==5: shot('03_mitad')
+time.sleep(2); shot('04_ronda')
+for _ in range(5): edge(False)
+out('volver',tap('Volver')); time.sleep(3)
 out('panel',tap('Panel flotante')); time.sleep(5)
-sh('shell','input','keyevent','HOME'); time.sleep(3); shot('10_panel')
-from PIL import Image
-w,h=Image.open('out/10_panel.png').size; out('size',w,h)
+sh('shell','input','keyevent','HOME'); time.sleep(3)
+sh('shell','input','tap','770','1478'); time.sleep(2); shot('05_sensi')
+sh('shell','input','swipe','620','935','200','1300','700'); time.sleep(2); shot('06_movido')
+sh('shell','input','swipe','250','1300','900','935','700'); time.sleep(2); sh('shell','input','tap','866','935'); time.sleep(2); shot('07_min')
 
 P
 pip install -q pillow --break-system-packages
