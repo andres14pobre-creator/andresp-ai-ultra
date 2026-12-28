@@ -37,6 +37,7 @@ import com.andresp.aiultra.ui.components.NeonButton
 import com.andresp.aiultra.ui.components.Note
 import com.andresp.aiultra.ui.components.NoteKind
 import com.andresp.aiultra.ui.nav.LocalContainer
+import com.andresp.aiultra.ui.nav.rememberResumeTick
 import com.andresp.aiultra.ui.theme.Glyph
 import com.andresp.aiultra.ui.theme.Palette
 import com.andresp.aiultra.ui.theme.fx
@@ -66,6 +67,8 @@ fun DpiPanel(profile: TouchProfile, savedWidth: Int?, onSave: (Int) -> Unit) {
 private fun Connect(tuner: DisplayTuner, busy: Boolean) {
     val context = LocalContext.current
     val container = LocalContainer.current
+    val tick = rememberResumeTick()
+    val developer = remember(tick) { container.system.debugState().developerOptions }
     var manual by rememberSaveable { mutableStateOf(false) }
     var pairAddress by rememberSaveable { mutableStateOf("") }
     var code by rememberSaveable { mutableStateOf("") }
@@ -85,6 +88,15 @@ private fun Connect(tuner: DisplayTuner, busy: Boolean) {
         if (granted) begin() else tuner.report("Sin notificaciones no puedes escribir el código allí. Usa la opción manual.", false)
     }
 
+    if (!developer) {
+        HudPanel(title = "Primero activa las Opciones de desarrollador", highlighted = true) {
+            Note("Toca el botón y busca Número de compilación. En Xiaomi puede llamarse Versión del SO o Versión de MIUI. Tócalo 7 veces y vuelve aquí.")
+            NeonButton("Abrir información del teléfono", {
+                runCatching { context.startActivity(Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)) }
+            }, Modifier.fillMaxWidth(), Glyph.AndroidPro)
+        }
+        return
+    }
     HudPanel(title = "1. Vincular (solo la primera vez)", highlighted = true) {
         Note("Con el Wi-Fi encendido, toca el botón. En la pantalla que se abre activa Depuración inalámbrica, entra en ella y elige Vincular dispositivo con código.")
         Note("Sin cerrar esa ventana, baja la barra de notificaciones, toca Escribir código y pon las 6 cifras.")
