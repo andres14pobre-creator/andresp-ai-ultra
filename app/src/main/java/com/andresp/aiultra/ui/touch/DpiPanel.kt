@@ -77,6 +77,8 @@ private fun Connect(tuner: DisplayTuner, busy: Boolean) {
         if (PairingService.start(context)) {
             val intent = Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
                 .putExtra(":settings:fragment_args_key", "toggle_adb_wireless")
+                // En su propia tarea, para que al volver a la app no siga Ajustes delante.
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             if (runCatching { context.startActivity(intent) }.isFailure) {
                 tuner.report("Activa primero las Opciones de desarrollador: toca 7 veces Número de compilación.", false)
             }
@@ -92,7 +94,7 @@ private fun Connect(tuner: DisplayTuner, busy: Boolean) {
         HudPanel(title = "Primero activa las Opciones de desarrollador", highlighted = true) {
             Note("Toca el botón y busca Número de compilación. En Xiaomi puede llamarse Versión del SO o Versión de MIUI. Tócalo 7 veces y vuelve aquí.")
             NeonButton("Abrir información del teléfono", {
-                runCatching { context.startActivity(Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)) }
+                runCatching { context.startActivity(Intent(Settings.ACTION_DEVICE_INFO_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             }, Modifier.fillMaxWidth(), Glyph.AndroidPro)
         }
         return
