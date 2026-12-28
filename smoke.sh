@@ -59,7 +59,17 @@ APP='com.andresp.aiultra/.MainActivity'
 sh('install','-r','app3.apk'); sh('shell','am','start','-W','-n',APP); time.sleep(8)
 out('v3 touch',tap('TOUCH FLOW X/Y')); time.sleep(2); out('v3 armas',tap('Añadir perfiles por arma')); time.sleep(2)
 out('update',sh('install','-r','app4.apk').stdout)
-sh('shell','settings','put','global','development_settings_enabled','1')
+sh('shell','am','start','-W','-n',APP); time.sleep(8); tap('TOUCH FLOW X/Y'); time.sleep(3); tap('DPI'); time.sleep(2); shot('00b_sin_opciones')
+out('info',until('Abrir información del teléfono',4)); time.sleep(6)
+for _ in range(10):
+    if any('text="Build number"' in n for n in nodes()): break
+    sh('shell','input','swipe','540','1800','540','900','500'); time.sleep(1.5)
+m=[re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n).groups() for n in nodes() if 'text="Build number"' in n]
+out('build',m)
+if m:
+    x0,y0,x1,y1=map(int,m[0])
+    for _ in range(8): sh('shell','input','tap',str((x0+x1)//2),str((y0+y1)//2)); time.sleep(.3)
+time.sleep(2); out('dev',sh('shell','settings','get','global','development_settings_enabled').stdout)
 sh('shell','am','start','-W','-n',APP); time.sleep(8)
 out('touch',tap('TOUCH FLOW X/Y')); time.sleep(3); out('dpi',tap('DPI')); time.sleep(2); shot('01_dpi')
 def fg(): return sh('shell','dumpsys activity activities | grep -m1 -i topResumed').stdout.decode().strip()

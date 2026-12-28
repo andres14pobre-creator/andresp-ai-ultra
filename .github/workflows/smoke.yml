@@ -13,7 +13,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           curl -fsSL -o app3.apk https://github.com/andres14pobre-creator/andresp-ai-ultra/releases/download/v3/ANDRESP-AI-ULTRA.apk
-          curl -fsSL -o app4.apk https://github.com/andres14pobre-creator/andresp-ai-ultra/releases/download/v4/ANDRESP-AI-ULTRA.apk
+          curl -fsSL -o app4.apk https://github.com/andres14pobre-creator/andresp-ai-ultra/releases/download/v5/ANDRESP-AI-ULTRA.apk
           curl -fsSL -o app.apk https://github.com/andres14pobre-creator/andresp-ai-ultra/releases/download/v2/ANDRESP-AI-ULTRA.apk
       - name: Emulador
         run: bash smoke.sh
