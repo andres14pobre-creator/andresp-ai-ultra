@@ -33,20 +33,44 @@ def tap(label):
     return False
 log=open('out/log.txt','w')
 shot('00_home')
-mods=['ANDRES AI','GAMING CONTROL','TOUCH FLOW X/Y','GAME PROFILES','PERFORMANCE MONITOR','ANDROID PRO','HACK LAB','SYSTEM CLEANER','IMAGE STUDIO','SETTINGS']
-extra={'HACK LAB':['Ejecutar JavaScript','Analizar','Analizar esta app'],'ANDROID PRO':['ADB'],'ANDRES AI':['Tengo bajones de FPS'],'TOUCH FLOW X/Y':['Comparar']}
-for i,m in enumerate(mods,1):
-    ok=tap(m); time.sleep(4); shot(f'{i:02d}_{m.split()[0]}_{i}')
-    pid=sh('shell','pidof','com.andresp.aiultra').stdout.decode().strip()
-    print(m,'tap',ok,'pid',pid,file=log,flush=True)
-    for k,e in enumerate(extra.get(m,[])):
-        r=tap(e); time.sleep(4); shot(f'{i:02d}_{i}_extra{k}'); print('  ',e,r,file=log,flush=True)
-    b=tap('Volver'); time.sleep(3); print('   volver',b,file=log,flush=True)
-print('panel',tap('Panel flotante'),file=log); time.sleep(5); shot('20_panel')
-sh('shell','input','keyevent','HOME'); time.sleep(3); shot('21_panel_fuera')
-print('min',tap('Minimizar'),file=log); time.sleep(3); shot('22_minimizado')
-print('pid final',sh('shell','pidof','com.andresp.aiultra').stdout.decode(),file=log)
+
+def out(*a): print(*a,file=log,flush=True)
+def scroll(): sh('shell','input','swipe','540','1700','540','900','400'); time.sleep(1.5)
+def find(label,n=8):
+    for _ in range(n):
+        if tap(label): return True
+        scroll()
+    return False
+# datos en v1: perfil propio
+out('v1 touch',tap('TOUCH FLOW X/Y')); time.sleep(3)
+out('v1 HS',tap('HS')); time.sleep(1); tap('+10'); time.sleep(1); out('v1 guardar',find('Guardar',3)); time.sleep(2); shot('01_v1')
+out('update',sh('install','-r','app3.apk').stdout)
+sh('shell','am','start','-W','-n','com.andresp.aiultra/.MainActivity'); time.sleep(10); shot('02_v3_home')
+out('touch',tap('TOUCH FLOW X/Y')); time.sleep(4); shot('03_tune')
+out('armas',tap('Añadir perfiles por arma')); time.sleep(2); out('fusil',tap('FUSIL')); time.sleep(2); shot('04_armas')
+for _ in range(9):
+    if any('text="Mira AWM"' in n for n in nodes()): break
+    scroll()
+out('+5',tap('+5')); time.sleep(2); shot('05_valores')
+for _ in range(12): sh('shell','input','swipe','540','700','540','2000','200')
+time.sleep(1); out('entrenar',tap('Entrenar')); time.sleep(3); shot('06_entrenar')
+b=None
+for n in nodes():
+    if 'text="Tiro"' in n: b=int(re.search(r'bounds="\[\d+,(\d+)\]',n).group(1))
+out('tiro y',b)
+if b:
+    for k in range(10):
+        y=b-300; sh('shell','input','swipe','540',str(y),'540',str(y-(120+k*12)),'350'); time.sleep(.7)
+        if k==4: shot('07_mitad')
+time.sleep(2); shot('08_ronda')
+tap('Volver'); time.sleep(3)
+out('panel',tap('Panel flotante')); time.sleep(5)
+sh('shell','input','keyevent','HOME'); time.sleep(3); shot('10_panel')
+from PIL import Image
+w,h=Image.open('out/10_panel.png').size; out('size',w,h)
+
 P
+pip install -q pillow --break-system-packages
 python3 /tmp/t.py
 adb logcat -d -b crash > out/crash.txt
 adb logcat -d | grep -E "AndroidRuntime|ANR in" > out/runtime.txt

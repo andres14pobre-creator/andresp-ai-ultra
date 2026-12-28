@@ -12,6 +12,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+          curl -fsSL -o app3.apk https://github.com/andres14pobre-creator/andresp-ai-ultra/releases/download/v3/ANDRESP-AI-ULTRA.apk
           curl -fsSL -o app.apk https://github.com/andres14pobre-creator/andresp-ai-ultra/releases/download/v2/ANDRESP-AI-ULTRA.apk
       - name: Emulador
         run: bash smoke.sh
