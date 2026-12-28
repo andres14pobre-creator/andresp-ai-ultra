@@ -1,0 +1,56 @@
+v3 touch True
+v3 armas True
+update b'Performing Streamed Install\nSuccess\n'
+b'Component {com.android.settings/com.android.settings.development.DevelopmentSettingsDisabledActivity} new state: disabled\n' b'Component {com.android.settings/com.android.settings.Settings$DevelopmentSettingsDashboardActivity} new state: enabled\n'
+touch False
+dpi True
+vincular True
+fg3 topResumedActivity=ActivityRecord{f0546ba u0 com.android.settings/.Settings$DevelopmentSettingsDashboardActivity t11}
+fg9 topResumedActivity=ActivityRecord{f0546ba u0 com.android.settings/.Settings$DevelopmentSettingsDashboardActivity t11}
+wd True
+['Wireless debugging', 'Navigate up', 'Use wireless debugging', 'To see and use available devices, turn on wireless debugging']
+toggle Use wireless debugging
+allow Allow
+pair True
+['Pair with device', 'Wi‑Fi pairing code', '905854', 'IP address &amp; Port', '10.0.2.16:40857', 'Cancel']
+code 905854 10.0.2.16:40857 services b'  * ServiceRecord{7f6ebe7 u0 com.andresp.aiultra/.overlay.PairingService}\n    app=ProcessRecord{e13110e 4993:com.andresp.aiultra/u0a192}\n'
+['Internet, AndroidWifi', 'Internet,AndroidWifi', 'Internet', 'Bluetooth, On', 'Bluetooth.', 'Bluetooth', 'Flashlight, Off', 'Flashlight', 'Flashlight', 'Do Not Disturb, Off', 'Do Not Disturb.', 'Do Not Disturb', 'ANDRES.P AI ULTRA', '•', 'now', 'Alerted', 'Collapse', 'Código encontrado en pantalla', 'Toca Escribir código y pon las 6 cifras que ves', 'Escribir código', 'Escribir código', 'Silent', 'Android System', 'Expand', '2', 'Serial console enabled', 'Performance is impacted. To disable, check bootloader.', 'Configure AT Translated Set 2 keyboard', 'Tap to select language and layout', 'Manage', 'Manage', '5:30\u202f', '5:30\u202fPM', 'Mon, Dec 28', 'Wifi signal full.', 'Phone signal full.', 'Battery charging, 100 percent.', '100%']
+escribir Escribir código
+send Send
+['Internet, AndroidWifi', 'Internet,AndroidWifi', 'Internet', 'Bluetooth, On', 'Bluetooth.', 'Bluetooth', 'Flashlight, Off', 'Flashlight', 'Flashlight', 'Do Not Disturb, Off', 'Do Not Disturb.', 'Do Not Disturb', 'Android System', 'Alerted', 'Collapse', 'Wireless debugging connected', 'Tap to turn off wireless debugging', 'ANDRES.P AI ULTRA', '•', 'now', 'Alerted', 'Collapse', 'Conectado', 'Vuelve a ANDRES.P AI ULTRA para ajustar el DPI', 'Silent', 'Android System', 'Expand', '2', 'Serial console enabled', 'Performance is impacted. To disable, check bootloader.', 'Configure AT Translated Set 2 keyboard', 'Tap to select language and layout', 'Manage', 'Manage', 'Clear all', 'Clear all notifications.', '5:31\u202f', '5:31\u202fPM', 'Mon, Dec 28', 'Wifi signal full.', 'Phone signal full.', 'Battery charging, 100 percent.', '100%']
+['Volver', 'TOUCH FLOW X/Y 1000', 'Ajustar', 'Entrenar', 'DPI', 'Comparar', 'Pantalla táctil', 'NORMAL', 'HS', 'ASTRO', 'PERSONALIZADO', 'GAMING PRO', 'ESCOPETA', 'SUBFUSIL', 'FUSIL', 'FRANCOTIRADOR', 'Vinculado y conectado.', 'DPI de pantalla', 'Ancho mínimo actual', '393 dp (440 dpi)', 'Tu valor original', '393 dp (440 dpi)', 'Nuevo ancho mínimo', '393 dp', 'Nuevo ancho mínimo', '-20', '-5', '+5', '+20', 'Aplicar']
+dens0 ['Physical density: 440', '']
++20 True
+aplicar True
+dens1 ['Physical density: 440', 'Override density: 418', '']
+dens2 ['Physical density: 440', '']
+ciclo 0 True
+aplicar True
+conservar True
+['Physical density: 440', 'Override density: 434', '']
+ciclo 1 True
+aplicar True
+conservar True
+['Physical density: 440', 'Override density: 429', '']
+ciclo 2 True
+aplicar True
+conservar True
+['Physical density: 440', 'Override density: 424', '']
+ciclo 3 True
+aplicar True
+conservar True
+['Physical density: 440', 'Override density: 418', '']
+ciclo 4 True
+aplicar True
+conservar True
+['Physical density: 440', 'Override density: 413', '']
+ciclo 5 True
+aplicar True
+conservar True
+['Physical density: 440', 'Override density: 409', '']
+dens3 ['Physical density: 440', 'Override density: 409', '']
+guardar []
+orig True
+dens4 ['Physical density: 440', '']
+reconectar True
+rec ['Conectado.', '393 dp (440 dpi)', '393 dp (440 dpi)']

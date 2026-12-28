@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.andresp.aiultra/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.andresp.aiultra/.MainActivity
+TotalTime: 3299
+WaitTime: 3318
+Complete
